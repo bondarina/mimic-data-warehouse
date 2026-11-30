@@ -1,0 +1,325 @@
+# Transformation Rules
+
+This document records how source data is prepared and transformed
+for the MIMIC data warehouse.
+
+Status: initial draft. Rules marked as **Proposed** must be reviewed
+during source data exploration before implementation.
+
+## Workflow Reminder
+
+> Explore the data while developing the documentation.
+> Do not wait until all eight planning documents are complete.
+> The data model, data flow, and data catalog begin as drafts
+> and evolve as the source data becomes better understood.
+
+### When to Start This Document
+
+Start this document when the first transformation decisions are made.
+
+Record known decisions immediately, such as:
+
+- Joining patients and admissions on subject_id.
+- Calculating length of stay in hours.
+- Summarizing admissions by admission type and patient.
+
+Keep uncertain decisions marked as Proposed.
+
+### Recommended Working Order
+
+1. **Explore the source tables.**
+   Understand column meanings, sample values, missing values,
+   key uniqueness, relationships, and timestamps.
+
+2. **Record observations.**
+   Describe what was actually found in the data.
+
+3. **Define transformation rules.**
+   Decide how the pipeline should handle each relevant situation.
+
+4. **Update the design documents.**
+   Revise the data model, data flow, and data catalog where needed.
+
+5. **Implement and test.**
+   Write transformations and checks that follow the documented rules.
+
+Repeat this process when introducing another table, batch,
+calculation, or processing stage.
+
+### Observations vs. Rules
+
+An observation describes the data:
+
+> Some admissions have a missing discharge timestamp.
+
+Only record this as a finding after verifying it.
+
+A rule defines pipeline behavior:
+
+> If the discharge timestamp is missing, leave the calculated
+> length of stay as NULL.
+
+A rule can cover a situation even if it does not occur in the
+current dataset. Test such cases using synthetic test records.
+
+### When to Update This Document
+
+Update the relevant rule before implementing or changing a transformation.
+
+Review the rules when:
+
+- Source exploration reveals an unexpected value or condition.
+- A new batch introduces a previously unseen case.
+- A calculation or analytical requirement changes.
+- A data quality check fails.
+- The pipeline moves to another platform.
+
+Keep the documentation, implementation, and tests consistent.
+
+## Relationship to Other Documents
+
+| Document | Purpose |
+| --- | --- |
+| Data model | Tables, columns, keys, relationships, and what one row represents |
+| Data flow | How data moves between sources and warehouse layers |
+| Data catalog | Column meanings, types, units, and interpretation of analytical results |
+| Transformation rules | Processing decisions, validation conditions, and actions when conditions are not met |
+
+For the initial project, validation rules and error-handling decisions
+will be kept here alongside transformation rules.
+A separate data quality rules document is not required yet.
+
+## Source Exploration Checklist
+
+- [ ] Review the meanings of all patients and admissions columns.
+- [ ] Inspect sample records and value formats.
+- [ ] Count rows and missing values.
+- [ ] Check subject_id uniqueness in patients.
+- [ ] Check hadm_id uniqueness in admissions.
+- [ ] Check whether every admission references an existing patient.
+- [ ] Inspect admission_type values, including missing or blank values.
+- [ ] Check timestamp formats and parsing.
+- [ ] Check for discharge timestamps earlier than admission timestamps.
+- [ ] Record findings and review the proposed rules below.
+
+## Initial Transformation Rules
+
+The following rules describe the intended first version.
+They do not imply that the transformations are already implemented.
+
+### TR-01 — Preserve Source Data
+
+**Status:** Planned
+
+Keep the original downloaded files unchanged.
+
+Load source records into Bronze with metadata identifying
+the source file, batch, and ingestion time.
+
+Apply cleaning and analytical transformations in subsequent layers.
+
+### TR-02 — Prepare Silver Data
+
+**Status:** Proposed — details pending source exploration
+
+Convert source values into appropriate PostgreSQL types.
+
+Define explicit handling for:
+
+- Missing and blank values.
+- Invalid numeric or timestamp values.
+- Duplicate identifiers.
+- Conflicting records with the same identifier.
+
+Do not silently remove records or choose between conflicting
+duplicates without a documented rule.
+
+### TR-03 — Validate Patient–Admission Relationships
+
+**Status:** Planned check; failure handling to be decided
+
+Each prepared admission must reference one patient through subject_id.
+
+The intended Silver keys are:
+
+- silver.patients: subject_id
+- silver.admissions: hadm_id
+
+Before constructing Gold, check that:
+
+- Patient identifiers are unique in silver.patients.
+- Admission identifiers are unique in silver.admissions.
+- Every admission matches a patient.
+
+Decide how failed records are handled before implementing the join.
+Do not silently lose admissions or multiply them during the join.
+
+### TR-04 — Build gold.admissions
+
+**Status:** Planned
+
+Join silver.admissions with silver.patients on subject_id.
+
+Keep one row per hospital admission, uniquely identified by hadm_id.
+
+Include:
+
+- hadm_id
+- subject_id
+- gender
+- admission_type
+- admittime
+- dischtime
+- length_of_stay_hours
+
+The gender field comes from silver.patients.
+Admission fields come from silver.admissions.
+Length of stay is calculated.
+
+### TR-05 — Calculate Length of Stay
+
+**Status:** Proposed
+
+Calculate length_of_stay_hours as the difference between
+dischtime and admittime, expressed in decimal hours.
+
+| Condition | Result |
+| --- | --- |
+| Both timestamps are valid and dischtime >= admittime | Calculate duration in hours |
+| Either timestamp is missing | Set duration to NULL |
+| dischtime < admittime | Set duration to NULL and flag the invalid timestamp order |
+
+Distinguish missing timestamps from invalid timestamp order
+in data quality results.
+
+Additional rules:
+
+- Preserve fractional hours: 90 minutes equals 1.5 hours.
+- Equal timestamps produce a duration of zero hours.
+- NULL means the duration could not be calculated reliably.
+- Do not replace an unknown duration with zero.
+- Avoid rounding individual durations before calculating averages.
+
+Handling of source values that cannot be parsed as timestamps
+must be defined during Silver-layer preparation.
+
+### TR-06 — Summarize Admissions by Type
+
+**Status:** Planned aggregation; missing-category policy proposed
+
+Source: gold.admissions.
+
+Group by admission_type and calculate:
+
+- admission_count: COUNT(*)
+- avg_length_of_stay_hours: AVG(length_of_stay_hours)
+
+Count all admissions in each group, including those with NULL duration.
+
+Calculate the average using only non-NULL durations.
+If a group has no valid durations, its average remains NULL.
+
+Proposed missing-category policy:
+retain NULL admission types as a separate group.
+Confirm this policy after exploring the source values.
+
+### TR-07 — Summarize Admissions by Patient
+
+**Status:** Planned
+
+Source: gold.admissions.
+
+Group by subject_id and calculate admission_count using COUNT(*).
+
+Include admissions with NULL duration.
+
+The result contains one row per patient with at least one admission
+in gold.admissions. Patients without admissions do not appear.
+
+### TR-08 — Define Summary Coverage
+
+**Status:** Planned
+
+Both summaries describe all admissions currently available
+in gold.admissions across successfully processed batches.
+
+They do not describe only the latest batch.
+
+The incremental implementation must preserve this meaning
+when additional batches are processed.
+
+## Open Decisions
+
+Resolve these during exploration and implementation planning:
+
+- Exact PostgreSQL column types.
+- Treatment of blank strings and missing categorical values.
+- Handling of invalid timestamp formats.
+- Handling of duplicate and conflicting records.
+- Handling of admissions without a matching patient.
+- Where data quality failures are recorded.
+- Whether Gold outputs are tables or views.
+- How subsequent batches update existing outputs.
+
+## Rule Documentation Template
+
+Use this template when adding a new rule:
+
+### TR-XX — Rule Name
+
+**Status:** Proposed / Agreed / Implemented
+
+**Layer:** Bronze / Silver / Gold
+
+**Input:** Source tables and columns.
+
+**Condition:** When the rule applies.
+
+**Transformation or action:** What the pipeline does.
+
+**Output:** Resulting values or records.
+
+**Validation:** How the behavior is checked.
+
+**Reason:** Why this decision was made.
+
+
+## Missing Values: Interpretation and Handling
+
+Determine which source values represent missing information
+for each field during source exploration.
+
+Potential cases include:
+
+- Empty strings.
+- Strings containing only whitespace.
+- Special markers used by the source.
+
+Do not automatically treat every special marker as NULL.
+For example, the string UNKNOWN may be a meaningful source category.
+
+NULL is not equivalent to zero.
+A missing discharge timestamp does not mean a stay of zero hours.
+
+Depending on the field, the agreed rule may:
+
+- Preserve the missing value as NULL.
+- Substitute a value supported by the field's meaning.
+- Exclude the record from Silver and retain it for investigation.
+
+Any substitution or exclusion must be explicitly documented.
+
+### Proposed Examples
+
+| Table / field | Situation | Proposed handling | Reason | Validation |
+| --- | --- | --- | --- | --- |
+| patients.subject_id | Missing identifier | Do not admit the record into Silver. Decide separately how rejected records are retained. | A patient without an identifier cannot be reliably linked to admissions. | No NULL patient identifiers in Silver. |
+| admissions.dischtime | Missing discharge timestamp | Preserve NULL; set length_of_stay_hours to NULL. | Duration cannot be calculated without an end timestamp. | Duration remains NULL when either required timestamp is missing. |
+
+These are proposed rules, not confirmed observations about the dataset.
+
+## Documentation Responsibilities
+
+- **Data catalog:** describes what each field means.
+- **Transformation rules:** describes how values are produced and how problematic cases are handled.
+- **Tests:** verify that the documented rules are followed.
