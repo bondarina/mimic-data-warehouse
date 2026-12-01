@@ -102,6 +102,39 @@ A separate data quality rules document is not required yet.
 - [ ] Check for discharge timestamps earlier than admission timestamps.
 - [ ] Record findings and review the proposed rules below.
 
+## Source Exploration Findings
+### Patients — Data Type Exploration
+
+**Source:** `patients.csv.gz`
+
+**Exploration script:** `scripts/explore_patients.py`
+
+#### Findings
+
+Sample values from the first record were inspected using Python's built-in `type()` function.
+
+All inspected values were returned as strings (`str`) by `csv.DictReader`.
+
+| Column | Observed Python Type | Proposed Target Type |
+|---|---|---|
+| subject_id | str | INTEGER |
+| gender | str | VARCHAR |
+| anchor_age | str | INTEGER |
+| anchor_year | str | INTEGER |
+| anchor_year_group | str | VARCHAR |
+| dod | str | DATE |
+
+#### Transformation Considerations
+
+- CSV values are read as strings by default.
+- Raw source values should remain unchanged.
+- Data type conversion is planned for the Silver layer.
+- Target data types are preliminary and require further validation.
+- Missing values must be investigated before implementing type conversion.
+
+**Status:** Initial sample inspection completed.
+Full-column validation is pending.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.
