@@ -45,3 +45,9 @@ print("Number of records:", len(rows))
 print("\nFirst 5 records:")
 for row in rows[:5]:
    print(row)
+
+# Inspect sample values and their Python data types.
+print("\nSample values and data types:")
+for column in columns:
+   value = rows[0][column]
+   print(column, value, type(value))
