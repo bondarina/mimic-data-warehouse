@@ -6,6 +6,7 @@ Purpose:
 - Inspect column names.
 - Count columns and records.
 - Display the first five records.
+- Inspect sample values and their Python data types.
 
 The source data remains unchanged.
 """
