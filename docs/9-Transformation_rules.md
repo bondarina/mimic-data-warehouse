@@ -146,6 +146,21 @@ Full-column validation is pending.
 These checks cover empty strings and whitespace-only values.
 Other possible missing-value markers have not yet been assessed.
 
+### Patients — Identifier Uniqueness
+
+- Checked all 100 records.
+- Found 100 distinct `subject_id` values.
+- No duplicate patient identifiers were found.
+- Previous checks found no empty or whitespace-only identifiers.
+
+### Patients — Gender Values
+
+- Observed two distinct values in `gender`: `F` and `M`.
+- `F`: 43 records.
+- `M`: 57 records.
+- Category counts total 100, matching the dataset row count.
+- No empty or whitespace-only values were found in this column.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.

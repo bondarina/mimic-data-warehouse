@@ -93,3 +93,37 @@ for column in columns:
     empty_percentage = empty_count / len(rows) * 100
     print(f"Percentage of empty values is: {empty_percentage}%")
     print(f"In column {column} there are {whitespace_count} whitespace values")
+
+# Check patient id uniqueness.
+subject_ids = []
+
+for row in rows:
+   # Append the patient identifier to subject_ids.
+   subject_ids.append(row["subject_id"])
+
+unique_subject_ids = set(subject_ids)   
+
+print("Total patient id-s:", len(subject_ids))
+print("Unique patient id-s:", len(unique_subject_ids))
+
+# Inspect distinct gender values.
+gender_list = []
+
+for row in rows:
+   gender_list.append(row["gender"])
+
+unique_genders = set(gender_list)   
+
+print("Gender list unique:", unique_genders)
+
+# Count records for each gender value.
+for gender in sorted(unique_genders):
+   gender_count = 0
+
+   for row in rows:
+      # If the row's gender matches the current category,
+      # increase gender_count by 1.
+      if row["gender"] == gender:
+         gender_count += 1
+
+   print(gender, gender_count)      
