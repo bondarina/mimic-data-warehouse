@@ -14,6 +14,7 @@ The source data remains unchanged.
 from pathlib import Path
 import csv
 import gzip
+from datetime import datetime
 
 # Define the path to the source file.
 project_dir = Path("/Users/darina/Documents/ChatGPT/D. DE/mimic-data-warehouse")
@@ -193,4 +194,28 @@ for unique_year_group in sorted(unique_year_groups):
        if row["anchor_year_group"] == unique_year_group:
            patient_count += 1
     print(f"Year group: {unique_year_group}, how many patients in that group: {patient_count}")       
-     
+
+# Inspect non-empty date-of-death values.
+dod_values = []
+
+for row in rows:
+   if row["dod"] != "":
+      dod_values.append(row["dod"])
+
+print("Qty:", len(dod_values))  
+print("First 5:", dod_values[:5])    
+
+# Validate non-empty date-of-death values.
+valid_dod_dates = []
+invalid_dod_count = 0
+
+for value in dod_values:
+   try:
+      parsed_date = datetime.strptime(value, "%Y-%m-%d").date()
+      valid_dod_dates.append(parsed_date)
+   except ValueError:
+      invalid_dod_count += 1
+      print("Invalid dod:", value)  
+
+print("Valid dod dates:", len(valid_dod_dates))      
+print("Invalid dod values:", invalid_dod_count)

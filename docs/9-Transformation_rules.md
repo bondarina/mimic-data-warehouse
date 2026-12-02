@@ -190,6 +190,15 @@ Other possible missing-value markers have not yet been assessed.
   to each patient's shifted anchor year, not all admission dates.
 - Source values were not modified.
 
+### Patients — Date of Death
+
+- Found 69 empty strings and 31 non-empty values.
+- All 31 non-empty values were successfully parsed using
+  `datetime.strptime(value, "%Y-%m-%d").date()`.
+- No date parsing errors were found.
+- Empty values do not establish that a patient is alive.
+- Source values were not modified.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.
