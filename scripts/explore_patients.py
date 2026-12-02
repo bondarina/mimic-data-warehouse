@@ -219,3 +219,18 @@ for value in dod_values:
 
 print("Valid dod dates:", len(valid_dod_dates))      
 print("Invalid dod values:", invalid_dod_count)
+
+# Validate subject_id values as integers.
+valid_id_count = 0
+invalid_id_count = 0
+
+for row in rows:
+   try:
+      valid_id = int(row["subject_id"])
+      valid_id_count += 1
+   except ValueError:
+      invalid_id_count += 1
+      print("Invalid id:", row["subject_id"])   
+
+print("Valid id Nr:", valid_id_count)      
+print("Invalid id Nb:", invalid_id_count)      

@@ -152,6 +152,8 @@ Other possible missing-value markers have not yet been assessed.
 - Found 100 distinct `subject_id` values.
 - No duplicate patient identifiers were found.
 - Previous checks found no empty or whitespace-only identifiers.
+- All 100 `subject_id` values can be parsed as integers.
+- No integer parsing errors were found.
 
 ### Patients — Gender Values
 
