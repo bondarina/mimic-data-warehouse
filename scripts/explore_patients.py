@@ -150,3 +150,47 @@ for age in ages:
       age_91_count += 1
 
 print("Total age 91:", age_91_count)   
+
+# Validate anchor_year values as integers and inspect their range.
+anchor_years = []
+invalid_year_count = 0
+
+for row in rows:
+   try:
+       year = int(row["anchor_year"])
+       anchor_years.append(year)
+   except ValueError:
+       invalid_year_count += 1    
+       print("Invalid year values:", invalid_year_count)
+
+print("Total number of valid years", len(anchor_years))
+print("Total number of invalid years", invalid_year_count)
+
+
+# Inspect the range of recorded anchor years.
+print("Minimum anchor year:", min(anchor_years))
+print("Maximum anchor year:", max(anchor_years))
+
+print("")
+print("="*100)
+print("")
+
+# Inspect distinct anchor_year_group values and their counts.
+year_groups = []
+
+for row in rows:
+    year_groups.append(row["anchor_year_group"])
+
+unique_year_groups = set(year_groups)    
+
+print("Unique year groups:", unique_year_groups)
+
+# Count patients for each distinct year group.    
+for unique_year_group in sorted(unique_year_groups):
+    patient_count = 0
+
+    for row in rows:
+       if row["anchor_year_group"] == unique_year_group:
+           patient_count += 1
+    print(f"Year group: {unique_year_group}, how many patients in that group: {patient_count}")       
+     

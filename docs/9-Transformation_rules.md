@@ -172,6 +172,24 @@ Other possible missing-value markers have not yet been assessed.
   rule for future batches.
 - Source values were not modified.
 
+### Patients — Anchor Year
+
+- All 100 `anchor_year` values can be parsed as integers.
+- Observed minimum: 2110; observed maximum: 2201.
+- These are shifted reference years, not actual calendar years.
+- The observed range is not a validation rule for future batches.
+- Source values were not modified.
+
+### Patients — Anchor Year Groups
+
+- Observed two distinct `anchor_year_group` values:
+  - `2011 - 2013`: 43 patients.
+  - `2014 - 2016`: 57 patients.
+- Group counts total 100, matching the dataset row count.
+- These ranges describe the possible real years corresponding
+  to each patient's shifted anchor year, not all admission dates.
+- Source values were not modified.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.
