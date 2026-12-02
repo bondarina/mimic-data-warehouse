@@ -135,6 +135,17 @@ All inspected values were returned as strings (`str`) by `csv.DictReader`.
 **Status:** Initial sample inspection completed.
 Full-column validation is pending.
 
+### Patients — Empty and Whitespace-Only Values
+
+- Inspected all 100 records across six columns.
+- `dod` contains 69 empty strings (69%).
+- The other five columns contain no empty strings.
+- No whitespace-only values were found in any column.
+- Source values were not modified.
+
+These checks cover empty strings and whitespace-only values.
+Other possible missing-value markers have not yet been assessed.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.

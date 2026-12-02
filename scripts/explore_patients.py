@@ -53,5 +53,43 @@ for column in columns:
    value = rows[0][column]
    print(column, value, type(value))
 
-   #test
-   print("Test")
+# Check the first record for empty values.
+print("\nEmpty values in the first record:")
+for column in columns:
+  value = rows[0][column]
+  if value == "":
+     print(f"{column} Empty value")
+
+# Count empty dod values across all records.
+empty_count = 0
+
+for row in rows:
+   # Check whether dod is an empty string.
+   # If it is, increase empty_count by 1.
+    if row["dod"] == "":
+       empty_count += 1
+    
+print("Empty dod values:", empty_count)
+
+# Just decorator
+print("")
+print("="*50)
+print("")
+
+# Count empty strings and whitespace-only values in each column.
+for column in columns:
+    empty_count = 0
+    whitespace_count = 0
+
+    for row in rows:
+       # Check the value in the current column.
+       # Increase the counter if it is an empty string.
+       if row[column] == "":
+          empty_count += 1
+       elif row[column].strip() == "":     
+          whitespace_count += 1
+
+    print(f"In column {column} there are {empty_count} empty values")
+    empty_percentage = empty_count / len(rows) * 100
+    print(f"Percentage of empty values is: {empty_percentage}%")
+    print(f"In column {column} there are {whitespace_count} whitespace values")
