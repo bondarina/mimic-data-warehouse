@@ -161,6 +161,17 @@ Other possible missing-value markers have not yet been assessed.
 - Category counts total 100, matching the dataset row count.
 - No empty or whitespace-only values were found in this column.
 
+### Patients — Anchor Age
+
+- All 100 `anchor_age` values can be parsed as integers.
+- Observed minimum: 21; observed maximum: 91.
+- Three records have `anchor_age = 91`.
+- According to the source documentation, 91 represents
+  patients older than 89 in their anchor year.
+- The observed range is a dataset finding, not a validation
+  rule for future batches.
+- Source values were not modified.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.

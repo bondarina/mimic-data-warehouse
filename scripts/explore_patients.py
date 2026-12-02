@@ -71,11 +71,6 @@ for row in rows:
     
 print("Empty dod values:", empty_count)
 
-# Just decorator
-print("")
-print("="*50)
-print("")
-
 # Count empty strings and whitespace-only values in each column.
 for column in columns:
     empty_count = 0
@@ -127,3 +122,31 @@ for gender in sorted(unique_genders):
          gender_count += 1
 
    print(gender, gender_count)      
+
+# Validate anchor_age values as integers.
+ages = []
+invalid_age_count = 0
+
+for row in rows:
+   try:
+       age = int(row["anchor_age"])
+       # Append the converted age to ages.
+       ages.append(age)
+   except ValueError:
+       invalid_age_count += 1
+       print("Invalid anchor_age:", row["anchor_age"])
+
+print("Valid integer ages:", len(ages))
+print("Invalid age values:", invalid_age_count)     
+
+# Inspect the range of recorded anchor ages.
+print("Minimum anchor_age:", min(ages))
+print("Maximum anchor_age:", max(ages))
+
+age_91_count = 0
+
+for age in ages:
+   if age == 91:
+      age_91_count += 1
+
+print("Total age 91:", age_91_count)   
