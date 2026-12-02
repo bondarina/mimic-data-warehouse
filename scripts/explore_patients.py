@@ -52,3 +52,6 @@ print("\nSample values and data types:")
 for column in columns:
    value = rows[0][column]
    print(column, value, type(value))
+
+   #test
+   print("Test")
