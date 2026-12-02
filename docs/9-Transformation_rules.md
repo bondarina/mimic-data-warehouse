@@ -92,9 +92,9 @@ A separate data quality rules document is not required yet.
 ## Source Exploration Checklist
 
 - [ ] Review the meanings of all patients and admissions columns.
-- [ ] Inspect sample records and value formats.
-- [ ] Count rows and missing values.
-- [ ] Check subject_id uniqueness in patients.
+- [x] Inspect sample records and value formats.
+- [x] Count rows and missing values.
+- [x] Check subject_id uniqueness in patients.
 - [ ] Check hadm_id uniqueness in admissions.
 - [ ] Check whether every admission references an existing patient.
 - [ ] Inspect admission_type values, including missing or blank values.
