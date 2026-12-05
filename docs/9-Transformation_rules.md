@@ -233,6 +233,107 @@ Define explicit handling for:
 Do not silently remove records or choose between conflicting
 duplicates without a documented rule.
 
+#### Patients — Column Types and Missing Values
+
+| Column | Target PostgreSQL type | Missing-value handling |
+| --- | --- | --- |
+| subject_id | INTEGER | Required; missing values fail validation |
+| gender | VARCHAR(1) | Required in the initial pipeline |
+| anchor_age | INTEGER | Required; missing values fail validation |
+| anchor_year | INTEGER | Required; missing values fail validation |
+| anchor_year_group | VARCHAR(20) | Required in the initial pipeline |
+| dod | DATE | Convert empty strings to SQL NULL |
+
+Preserve anchor_age = 91 as the source's encoded age group.
+Do not replace it with NULL or interpret it as an exact age.
+
+Invalid non-empty dates and failed integer conversions are
+validation errors, not missing values.
+
+#### Patients — Duplicate Identifiers Within a Batch
+
+**Status:** Agreed; not implemented.
+
+Each incoming patient batch must contain unique subject_id values.
+
+If an identifier occurs more than once:
+- Fail validation, even if the records are identical.
+- Report the duplicated identifier.
+- Do not silently remove duplicates or select a record.
+- Do not apply the batch to Silver; preserve the Bronze records
+  for investigation.
+
+  #### Patients — Identifiers Already Present in Silver
+
+**Status:** Agreed; not implemented.
+
+After type conversion and missing-value handling, compare incoming
+patients with existing Silver records using subject_id.
+
+- New identifier: insert the patient.
+- Existing identifier with identical patient fields: keep the
+  existing record unchanged; do not insert a duplicate.
+- Existing identifier with different patient fields: fail validation
+  and report the conflict. Do not apply the batch to Silver.
+
+Compare gender, anchor_age, anchor_year, anchor_year_group, and dod.
+Two NULL dod values count as equal for this comparison.
+Loading metadata is excluded from the comparison.
+
+Updates to existing patient records will be introduced separately.
+
+#### Patients — Gender Validation
+
+**Status:** Proposed; not implemented.
+
+Accept only the exact values F and M.
+
+An empty, whitespace-only, or unexpected value fails validation.
+Report the subject_id and the original value.
+Do not apply the batch to Silver.
+
+Do not automatically change letter case or replace unexpected
+values with a known category.
+Review the rule if a future source version introduces new categories.
+
+#### Patients — Empty and Whitespace-Only Values
+
+**Status:** Proposed; not implemented.
+
+Treat empty strings and strings containing only whitespace
+as missing values.
+
+- dod: convert missing values to SQL NULL.
+- Required fields: missing values fail validation and prevent
+  the batch from being applied to Silver.
+
+Do not automatically interpret literal strings such as "NULL",
+"None", or "UNKNOWN" as missing values.
+
+Use whitespace stripping to detect whitespace-only values.
+This rule does not authorize trimming non-empty values.
+Preserve the original source values in Bronze.
+
+#### Patients — Batch Validation and Failure Handling
+
+**Status:** Agreed; not implemented.
+
+Validate the entire patient batch before applying changes to Silver.
+
+If any required check fails:
+- Mark the batch as failed.
+- Record the batch identifier, source row reference, failed check,
+  and error details.
+- Preserve the source records in Bronze.
+- Leave Silver unchanged.
+- Do not mark the batch as successfully processed.
+
+Apply all Silver changes in one database transaction.
+If a write fails, roll back the transaction.
+
+Mark the batch as successfully processed only when its Silver
+changes are committed.
+
 ### TR-03 — Validate Patient–Admission Relationships
 
 **Status:** Planned check; failure handling to be decided
