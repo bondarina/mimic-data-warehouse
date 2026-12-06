@@ -220,6 +220,13 @@ Inspected all 275 records across 16 columns.
 - Other possible missing-value markers have not yet been assessed.
 - Source values were not modified.
 
+### Admissions — Identifier Uniqueness
+
+- Checked all 275 records.
+- Found 275 distinct hadm_id values.
+- No duplicate admission identifiers were found.
+- Previous checks found no empty or whitespace-only hadm_id values.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.

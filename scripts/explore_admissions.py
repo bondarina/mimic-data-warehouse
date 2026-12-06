@@ -36,6 +36,8 @@ with gzip.open(file_path, mode="rt", encoding="utf-8", newline="") as file:
     columns = reader.fieldnames
     rows = list(reader)
 
+print("="*50)
+print("="*50)
 # Display dataset structure and records counts.
 print("Column names:")
 print(columns)   
@@ -46,6 +48,8 @@ print("Number of records:", len(rows))
 print("\nFirst 5 records:")
 print(rows[:5])
 
+print("="*50)
+print("="*50)
 # Inspect sample values and their Python data types
 print("\nSample values, their names, and data types:")
 
@@ -74,4 +78,16 @@ for column in columns:
     print(f"Percentage of empty values is: {empty_percentage}%")
     print(f"In column {column} there are {whitespace_count} whitespace values.")
 
+print("="*50)
+print("="*50)
+# Check hadm_id uniqueness.
+hadm_ids = []
 
+for row in rows:
+    value = row["hadm_id"]
+    hadm_ids.append(value)
+
+unique_hadm_ids = set(hadm_ids)
+
+print(f"Qty of all hadm_id is: {len(hadm_ids)}")
+print(f"Qty of unique hadm_id is: {len(unique_hadm_ids)}")
