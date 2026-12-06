@@ -201,6 +201,25 @@ Other possible missing-value markers have not yet been assessed.
 - Empty values do not establish that a patient is alive.
 - Source values were not modified.
 
+### Admissions — Empty and Whitespace-Only Values
+
+Inspected all 275 records across 16 columns.
+
+| Column | Empty strings | Percentage |
+| --- | ---: | ---: |
+| deathtime | 260 | 94.55% |
+| discharge_location | 42 | 15.27% |
+| marital_status | 12 | 4.36% |
+| edregtime | 93 | 33.82% |
+| edouttime | 93 | 33.82% |
+
+- The other 11 columns contain no empty strings.
+- No whitespace-only values were found in any column.
+- Equal missing-value counts in edregtime and edouttime do not
+  establish that the same records are missing both values.
+- Other possible missing-value markers have not yet been assessed.
+- Source values were not modified.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.
