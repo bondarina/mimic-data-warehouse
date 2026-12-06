@@ -18,9 +18,9 @@ import gzip
 # Define the path to the source file.
 project_dir = Path("/Users/darina/Documents/ChatGPT/D. DE/mimic-data-warehouse")
 # Alternative way (more advanced)
-# project_dir = Path(_file_).resolve().parent.parent
+# project_dir = Path(__file__).resolve().parent.parent
 
-# file_path = project_dir+"data/raw/mimic-iv-clinical-database-demo-2.2/hosp/patients.csv.gz"
+# file_path = project_dir+"data/raw/mimic-iv-clinical-database-demo-2.2/hosp/admissions.csv.gz"
 file_path = (
     project_dir
     / "data"
@@ -45,3 +45,33 @@ print("Number of records:", len(rows))
 
 print("\nFirst 5 records:")
 print(rows[:5])
+
+# Inspect sample values and their Python data types
+print("\nSample values, their names, and data types:")
+
+for column in columns:
+    value = rows[0][column]
+    print(f"Name: {column}, value: {repr(value)}, Python type: {type(value)}")
+
+print("="*50)
+print("="*50)
+
+# Count empty strings and whitespace-only values in each column.
+for column in columns:
+    empty_count = 0
+    whitespace_count = 0
+
+    for row in rows:
+        # Check the value in the current column.
+        # Increase the counter if it is an empty string.
+        if row[column] == "":
+            empty_count += 1
+        elif row[column].strip() == "":
+            whitespace_count += 1
+
+    print(f"In column {column} there are {empty_count} empty values.")
+    empty_percentage = round((empty_count / len(rows) * 100), 2)
+    print(f"Percentage of empty values is: {empty_percentage}%")
+    print(f"In column {column} there are {whitespace_count} whitespace values.")
+
+
