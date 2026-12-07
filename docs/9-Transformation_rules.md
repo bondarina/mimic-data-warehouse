@@ -227,6 +227,13 @@ Inspected all 275 records across 16 columns.
 - No duplicate admission identifiers were found.
 - Previous checks found no empty or whitespace-only hadm_id values.
 
+### Admissions — Identifier Integer Conversion
+
+- All 275 hadm_id values can be parsed as integers.
+- All 275 subject_id values can be parsed as integers.
+- No integer parsing errors were found in either column.
+- Source values were not modified.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.

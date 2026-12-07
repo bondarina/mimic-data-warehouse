@@ -91,3 +91,35 @@ unique_hadm_ids = set(hadm_ids)
 
 print(f"Qty of all hadm_id is: {len(hadm_ids)}")
 print(f"Qty of unique hadm_id is: {len(unique_hadm_ids)}")
+
+print("="*50)
+print("="*50)
+# Validate hadm_id values as integers.
+valid_hadm_ids = 0
+invalid_hadm_ids = 0
+
+for row in rows:
+    try:
+        int(row["hadm_id"])
+        valid_hadm_ids += 1
+    except ValueError:
+         invalid_hadm_ids += 1 
+         print('Invalid hadm_id:', repr(row["hadm_id"]))
+
+print("Valid int hadm_ids:", valid_hadm_ids)    
+print("Invalid int hadm_ids:", invalid_hadm_ids)       
+
+# Validate subject_id values as integers.
+valid_subject_ids = 0
+invalid_subject_ids = 0
+
+for row in rows:
+    try:
+        int(row["subject_id"])
+        valid_subject_ids += 1
+    except ValueError:
+        invalid_subject_ids += 1
+        print("\nInvalid subject_id:",repr(row["subject_id"]))
+
+print("\nValid subject_id int values:", valid_subject_ids)        
+print("Invalid subject_id int values:", invalid_subject_ids)  
