@@ -243,6 +243,25 @@ Inspected all 275 records across 16 columns.
 - Compared source identifiers as strings.
 - Source values were not modified.
 
+### Admissions — Admission Types
+
+| admission_type | Count |
+| --- | ---: |
+| AMBULATORY OBSERVATION | 5 |
+| DIRECT EMER. | 15 |
+| DIRECT OBSERVATION | 7 |
+| ELECTIVE | 13 |
+| EU OBSERVATION | 30 |
+| EW EMER. | 104 |
+| OBSERVATION ADMIT | 45 |
+| SURGICAL SAME DAY ADMISSION | 18 |
+| URGENT | 38 |
+
+- Observed 9 distinct categories.
+- Counts total 275, matching the admission row count.
+- Previous checks found no empty or whitespace-only values.
+- Source categories were preserved without modification.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.

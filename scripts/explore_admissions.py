@@ -170,3 +170,27 @@ for admission in rows:
 
 print("\nAdmissions without a matching patient:", missing_patient_count)
 
+print("="*50)
+print("="*50)
+# Inspect distinct admission types and their counts.
+admission_types = []
+
+for row in rows:
+    admission_types.append(row["admission_type"])
+
+unique_admission_types = set(admission_types)
+sorted_unique_admission_types = sorted(unique_admission_types)
+
+total_qty = 0
+for admission_type in sorted_unique_admission_types:
+    admissions_qty = 0
+    for row in rows:
+        if row["admission_type"] == admission_type:
+            admissions_qty += 1
+    print(f"Admission type: {type}, qty: {admissions_qty}")
+    total_qty += admissions_qty
+    
+
+print("\nTotal admissions qty:", total_qty)
+
+
