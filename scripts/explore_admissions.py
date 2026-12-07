@@ -123,3 +123,50 @@ for row in rows:
 
 print("\nValid subject_id int values:", valid_subject_ids)        
 print("Invalid subject_id int values:", invalid_subject_ids)  
+
+print("="*50)
+print("="*50)
+patients_file_path = (
+    project_dir
+    / "data"
+    / "raw"
+    / "mimic-iv-clinical-database-demo-2.2"
+    / "hosp"
+    / "patients.csv.gz"
+)
+# or patients_file_path = file_path.parent / "patiens.csv.gz"
+
+with gzip.open(patients_file_path, mode="rt", encoding="utf-8", newline="") as file:
+    reader = csv.DictReader(file)
+    columns = reader.fieldnames
+    patients_rows = list(reader)
+
+print("Patient records:", len(patients_rows))
+print("Admission records:", len(rows))    
+
+print("="*50)
+print("="*50)
+# Collect patient ids for reference checks.
+patient_id_set = set ()
+# NB!!!!!!!!!! 
+# set() creates an empty set.
+# {} creates an empty dictionary, not a set.
+# {"101", "102"} creates a set with elements.
+# set(existing_list) creates a set from a list.
+
+for patients in patients_rows:
+    patient_id_set.add(patients["subject_id"])
+
+print(patient_id_set)
+
+# Check whether each admission references an existing patient.
+missing_patient_count = 0
+
+for admission in rows:
+    if admission["subject_id"] not in patient_id_set:
+        missing_patient_count += 1
+        print("hadm_id is:", admission["hadm_id"])
+        print("subject_id is:", admission["subject_id"])
+
+print("\nAdmissions without a matching patient:", missing_patient_count)
+

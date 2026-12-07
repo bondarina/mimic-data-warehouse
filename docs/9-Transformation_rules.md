@@ -234,6 +234,15 @@ Inspected all 275 records across 16 columns.
 - No integer parsing errors were found in either column.
 - Source values were not modified.
 
+### Admissions — Patient References
+
+- Checked subject_id references for all 275 admissions
+  against the patients dataset.
+- Every admission references an existing patient.
+- Admissions without a matching patient: 0.
+- Compared source identifiers as strings.
+- Source values were not modified.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.
