@@ -14,6 +14,7 @@ The source data remains unchanged.
 from pathlib import Path
 import csv
 import gzip
+from datetime import datetime
 
 # Define the path to the source file.
 project_dir = Path("/Users/darina/Documents/ChatGPT/D. DE/mimic-data-warehouse")
@@ -187,7 +188,7 @@ for admission_type in sorted_unique_admission_types:
     for row in rows:
         if row["admission_type"] == admission_type:
             admissions_qty += 1
-    print(f"Admission type: {type}, qty: {admissions_qty}")
+    print(f"Admission type: {admission_type}, qty: {admissions_qty}")
     total_qty += admissions_qty
     
 
