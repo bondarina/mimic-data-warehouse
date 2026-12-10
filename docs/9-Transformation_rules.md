@@ -262,6 +262,15 @@ Inspected all 275 records across 16 columns.
 - Previous checks found no empty or whitespace-only values.
 - Source categories were preserved without modification.
 
+### Admissions — Admission and Discharge Timestamps
+
+- All 275 admittime values were successfully parsed.
+- All 275 dischtime values were successfully parsed.
+- Parsing used the format "%Y-%m-%d %H:%M:%S".
+- No admissions had dischtime earlier than admittime.
+- Equal timestamps were not counted as invalid order.
+- Source values were not modified.
+
 ## Initial Transformation Rules
 
 The following rules describe the intended first version.

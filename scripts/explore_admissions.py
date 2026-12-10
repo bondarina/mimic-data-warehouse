@@ -191,7 +191,62 @@ for admission_type in sorted_unique_admission_types:
     print(f"Admission type: {admission_type}, qty: {admissions_qty}")
     total_qty += admissions_qty
     
-
 print("\nTotal admissions qty:", total_qty)
 
+print("="*50)
+print("="*50)
+# Validate admission timestamps
+
+# Use strptime() to parse strings into datetime objects and validate dates and times.
+# Datetime objects support subtraction to calculate durations; strings do not.
+# The displayed value may look unchanged, but its type is different.
+
+valid_admittime_count = 0
+invalid_admittime_count = 0
+
+for row in rows:
+    try:
+        parsed = datetime.strptime(row["admittime"], "%Y-%m-%d %H:%M:%S")
+        valid_admittime_count += 1
+    except ValueError:
+        invalid_admittime_count += 1
+        print(f"Admission {row["hadm_id"]} has invalid admittime: {row["admittime"]}")    
+
+print(f"Valid admittime qty: {valid_admittime_count}")
+print(f"Invalid admittime qty: {invalid_admittime_count}")
+print(parsed)
+
+# Validate discharge timestamps.
+valid_dicharge_count = 0
+invalid_dicharge_count = 0
+
+for row in rows:
+    try:
+        parsed = datetime.strptime(row["dischtime"], "%Y-%m-%d %H:%M:%S")
+        valid_dicharge_count += 1
+    except ValueError:
+        invalid_dicharge_count += 1
+        print(f"Admission {row["hadm_id"]} has invalid dicharge time: {row["dischtime"]}") 
+
+print(f"\nValid dicharge time count: {valid_dicharge_count}")        
+print(f"Invalid dicharge time count: {invalid_dicharge_count}")   
+
+print("="*50)
+print("="*50)
+# Check for discharge timestamps earlier than admission timestamps.
+invalid_order_count = 0
+unparsed_count = 0
+
+for row in rows:
+    try:
+       admittime = datetime.strptime(row["admittime"], "%Y-%m-%d %H:%M:%S")
+       dischtime = datetime.strptime(row["dischtime"], "%Y-%m-%d %H:%M:%S")
+       if dischtime < admittime:
+           invalid_order_count += 1
+           print(f"For admission {row["hadm_id"]} the dischtime {dischtime} is earlier than the admittime {admittime}")
+    except ValueError:
+        unparsed_count += 1
+        print("Cannot compare timestamps for admission:", row["hadm_id"])
+
+print(f"Invalid dates order qty: {invalid_order_count}")        
 
